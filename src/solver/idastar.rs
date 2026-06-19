@@ -1,9 +1,9 @@
-use crate::Puzzle;
+use crate::PuzzleState;
 use crate::solver::heuristic;
 
 #[derive(Debug, Clone, Eq, PartialEq)]
 pub struct Node {
-    pub state: Puzzle,
+    pub state: PuzzleState,
     pub g: usize,
     pub h: usize,
     pub direction: (i32, i32),
@@ -33,7 +33,7 @@ pub enum Search {
     THREESHOLD(usize),
 }
 
-pub fn ida_star(start: Node, goal: Puzzle) -> Option<Vec<Node>> {
+pub fn ida_star(start: Node, goal: PuzzleState) -> Option<Vec<Node>> {
     let mut seuil = start.f();
     let mut path: Vec<Node> = Vec::new();
 
@@ -55,7 +55,7 @@ pub fn ida_star(start: Node, goal: Puzzle) -> Option<Vec<Node>> {
     }
 }
 
-pub fn search(node: &Node, goal: &Puzzle, seuil: usize, path: &mut Vec<Node>) -> Search {
+pub fn search(node: &Node, goal: &PuzzleState, seuil: usize, path: &mut Vec<Node>) -> Search {
 
     let mut f = node.f();
 
@@ -89,7 +89,7 @@ pub fn search(node: &Node, goal: &Puzzle, seuil: usize, path: &mut Vec<Node>) ->
 }
 
 
-pub fn neighbors(node: &Node, goal: &Puzzle) -> Vec<Node> {
+pub fn neighbors(node: &Node, goal: &PuzzleState) -> Vec<Node> {
     let dirs = [(1, 0), (0, 1), (-1, 0), (0, -1)];
     let mut neighbors = Vec::new();
 

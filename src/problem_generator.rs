@@ -1,8 +1,8 @@
 use rand::Rng;
 
-use crate::{Puzzle, PuzzleError};
+use crate::{PuzzleState, PuzzleError};
 
-pub fn generate_a_solvable_puzzle(size: usize) -> Puzzle {
+pub fn generate_a_solvable_puzzle(size: usize) -> PuzzleState {
 
     let mut puzzle = snail_pattern(size);
     
@@ -10,7 +10,7 @@ pub fn generate_a_solvable_puzzle(size: usize) -> Puzzle {
     puzzle
 } 
 
-pub fn snail_pattern(size: usize) -> Puzzle {
+pub fn snail_pattern(size: usize) -> PuzzleState {
 
     let mut data = vec![0; size * size];
 
@@ -45,18 +45,18 @@ pub fn snail_pattern(size: usize) -> Puzzle {
         col = (col as i32 + d_col) as usize;
 
     } 
-    Puzzle::new_with_data(size, data).unwrap()
+    PuzzleState::new_with_data(size, data).unwrap()
 }
 
 
-pub fn shuffle_puzzle(puzzle: &mut Puzzle, nb_of_iterations: usize) -> Result<(), PuzzleError>  {
+pub fn shuffle_puzzle(puzzle: &mut PuzzleState, nb_of_iterations: usize) -> Result<(), PuzzleError>  {
     let mut rng = rand::thread_rng();
 
     let directions = [(1, 0), (0, 1), (-1, 0), (0, -1)];
     for i in 0..nb_of_iterations {
        let dir = directions[rng.gen_range(0..directions.len())];
 
-       let (x, y) = puzzle.find(puzzle.empty_cell)?;
+       let (x, y) = puzzle.find(0)?;
 
        let (x1, y1) = (x as i32 + dir.0, y as i32 + dir.1);
 

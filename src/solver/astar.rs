@@ -1,18 +1,13 @@
 use std::collections::{BinaryHeap, HashMap, HashSet};
 
-use crate::{problem_generator::snail_pattern, puzzle::Puzzle, solver::heuristic};
+use crate::{problem_generator::snail_pattern, puzzle::PuzzleState, solver::heuristic};
 
 
-//pub type PuzzleState =  Puzzle;
 
-#[derive(Debug, Clone, Eq, PartialEq)]
-pub struct PuzzleState {
-    data: Vec<usize>
-} 
 
 #[derive(Debug, Clone, Eq, PartialEq)]
 pub struct Node {
-    pub state: Puzzle,
+    pub state: PuzzleState,
     pub g: usize,
     pub h: usize,
     pub prev: Option<Box<Node>>,
@@ -37,7 +32,7 @@ impl PartialOrd for Node {
     }
 }
 
-pub fn reconstruct_path(end: Node) -> Vec<(Puzzle, (i32, i32))> {
+pub fn reconstruct_path(end: Node) -> Vec<(PuzzleState, (i32, i32))> {
     let mut current_node = Some(Box::new(end));
     let mut path = Vec::new(); 
 
@@ -49,13 +44,13 @@ pub fn reconstruct_path(end: Node) -> Vec<(Puzzle, (i32, i32))> {
     path
 }
 
-pub fn solve(start: Puzzle) -> Option<Vec<(Puzzle, (i32, i32))>> {
+pub fn solve(start: PuzzleState) -> Option<Vec<(PuzzleState, (i32, i32))>> {
     let goal = snail_pattern(start.size);
     let directions = [(1, 0), (0, 1), (-1, 0), (0, -1)];
 
     let mut open_set: BinaryHeap<Node> = BinaryHeap::new(); //smart search
-    let mut visited: HashSet<Puzzle> = HashSet::new();
-    let mut came_from: HashMap<Puzzle, (usize, usize)> = HashMap::new();
+    let mut visited: HashSet<PuzzleState> = HashSet::new();
+    let mut came_from: HashMap<PuzzleState, (usize, usize)> = HashMap::new();
 
     open_set.push(
         Node {
@@ -115,14 +110,13 @@ mod test {
 use crate::problem_generator::generate_a_solvable_puzzle;
 use crate::solver::astar::{solve, PuzzleState, Node};
 use crate::solver::{heuristic, snail_pattern};
-use crate::puzzle::Puzzle;
 
     #[test]
     fn test_nodes() {
         let mut open_set = BinaryHeap::new();
 
         let a = Node {
-            state: Puzzle::new(3),
+            state: PuzzleState::new(3),
             g: 2,
             h: 10,
             prev: None,
@@ -130,7 +124,7 @@ use crate::puzzle::Puzzle;
         };
 
         let b = Node {
-            state: Puzzle::new(3),
+            state: PuzzleState::new(3),
             g: 7,
             h: 10,
             prev: None,
@@ -149,7 +143,7 @@ use crate::puzzle::Puzzle;
 
     #[test]
     fn test_2d() {
-        let mut astar = Puzzle::new_with_data(2, vec![0, 1, 3, 2]).unwrap();
+        let mut astar = PuzzleState::new_with_data(2, vec![0, 1, 3, 2]).unwrap();
 
         println!("snail data: {:?}", snail_pattern(2).data);
 
