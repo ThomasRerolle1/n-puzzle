@@ -15,14 +15,6 @@ pub enum PuzzleError {
 }
 
 
-#[derive(Debug)]
-pub enum Direction {
-    LEFT,
-    RIGHT,
-    UP,
-    DOWN,
-}
-
 #[derive(Debug, Clone, Hash, PartialEq, Eq)]
 pub struct PuzzleState {
     pub size: usize,
@@ -121,51 +113,6 @@ impl fmt::Display for PuzzleState {
     }
 }
 
-pub fn swap(puzzle: &mut PuzzleState, x: usize, y: usize, direction: Direction) -> Result<(),PuzzleError> {
-    let cell_value = puzzle.get(x as i32, y as i32)?;
-    match direction {
-        Direction::LEFT => {
-            let value_to_swap_with = puzzle.get(x as i32, y as i32 - 1)?;
-            if value_to_swap_with != 0 {
-                return Err(PuzzleError::MoveError(InvalidMove::CellIsNotEmpty));
-            }
-            puzzle.set(x, y - 1, cell_value);
-            puzzle.set(x, y, 0);
-        },
-        Direction::RIGHT => {
-            let value_to_swap_with = puzzle.get(x as i32, y as i32 + 1)?;
-            if value_to_swap_with != 0 {
-                return Err(PuzzleError::MoveError(InvalidMove::CellIsNotEmpty));
-            }
-            puzzle.set(x, y + 1, cell_value);
-            puzzle.set(x, y, 0);
-
-        },
-        Direction::UP => {
-            let value_to_swap_with = puzzle.get(x as i32 - 1, y as i32)?;
-            if value_to_swap_with != 0 {
-                return Err(PuzzleError::MoveError(InvalidMove::CellIsNotEmpty));
-            }
-            puzzle.set(x- 1, y, cell_value);
-            puzzle.set(x, y, 0);
-
-        },
-
-        Direction::DOWN => {
-            let value_to_swap_with = puzzle.get(x as i32 + 1, y as i32)?;
-            if value_to_swap_with != puzzle.empty_cell {
-                return Err(PuzzleError::MoveError(InvalidMove::CellIsNotEmpty));
-            }
-            puzzle.set(x + 1, y, cell_value);
-            puzzle.set(x, y, 0);
-
-        },
-        _ => {}
-        
-    };
-    Ok(())
-}
-
 
 
 #[cfg(test)]
@@ -184,11 +131,5 @@ mod test {
     #[test]
     fn move_empty_test() {
         let mut puzzle = generate_a_solvable_puzzle(4);
-
-
-
-
-
-        
     }
 }
