@@ -1,6 +1,6 @@
 use rand::Rng;
 
-use crate::{Direction, Puzzle, PuzzleError};
+use crate::{Puzzle, PuzzleError};
 
 pub fn generate_a_solvable_puzzle(size: usize) -> Puzzle {
 
@@ -49,70 +49,29 @@ pub fn snail_pattern(size: usize) -> Puzzle {
 }
 
 
-
-pub fn shuffle_puzzle(puzzle: &mut Puzzle, countdown: usize) -> Result<(), PuzzleError> {
+pub fn shuffle_puzzle(puzzle: &mut Puzzle, nb_of_iterations: usize) -> Result<(), PuzzleError>  {
     let mut rng = rand::thread_rng();
-    for i in 0..countdown {
-        let m: usize = rng.gen_range(0..4);
 
-        let direction = match m {
-            0 => Direction::UP,
-            1 => Direction::DOWN,
-            2 => Direction::LEFT,
-            3 => Direction::RIGHT,
-            _ => Direction::RIGHT,
-        };
+    let directions = [(1, 0), (0, 1), (-1, 0), (0, -1)];
+    for i in 0..nb_of_iterations {
+       let dir = directions[rng.gen_range(0..directions.len())];
 
-        let (x, y) = puzzle.find(puzzle.empty_cell)?;
-        match direction {
-            Direction::UP => {
-                if x > 0 { 
-                    if let Ok(value_to_swap_with) = puzzle.get(x - 1, y) {
-                        puzzle.set(x, y, value_to_swap_with);
-                        puzzle.set(x - 1, y, puzzle.empty_cell);
-                    }
-                }
+       let (x, y) = puzzle.find(puzzle.empty_cell)?;
 
-            },
-            Direction::DOWN => {
+       let (x1, y1) = (x as i32 + dir.0, y as i32 + dir.1);
 
-                if x < puzzle.size  - 1{
-                    if let Ok(value_to_swap_with) = puzzle.get(x + 1, y) {
-                        puzzle.set(x, y, value_to_swap_with);
-                        puzzle.set(x + 1, y, puzzle.empty_cell);
-                    }  
-                }
-            },
-            Direction::RIGHT => {
+       if let Ok(value_to_swap) = puzzle.get(x1, y1) {
+           puzzle.set(x, y, value_to_swap);
+           puzzle.set(x1 as usize, y1 as usize, 0);
+       }
 
-                if y <= puzzle.size - 1 {
-                    if let Ok(value_to_swap_with) = puzzle.get(x, y + 1) {
-                        puzzle.set(x, y, value_to_swap_with);
-                        puzzle.set(x, y + 1, puzzle.empty_cell);
-                    }
-                }
-            },
-            Direction::LEFT => {
-
-                if y > 0 {
-                    if let Ok(value_to_swap_with) = puzzle.get(x, y - 1) {
-                        puzzle.set(x, y, value_to_swap_with);
-                        puzzle.set(x, y - 1, puzzle.empty_cell);
-                    }
-                }
-            },
-        } 
-    
         println!("===================");
-        println!("state n: {} applied direction: {:?}\n{}", i, direction, puzzle);
+        println!("state n: {} applied direction: {:?}\n{}", i, dir, puzzle);
         println!("===================");
-
-
-
-
     }
     Ok(())
 }
+
 
 #[cfg(test)]
 mod test {
