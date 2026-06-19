@@ -1,5 +1,5 @@
 use crate::PuzzleState;
-use crate::solver::heuristic;
+use crate::solver::heuristics::heuristic;
 
 #[derive(Debug, Clone, Eq, PartialEq)]
 pub struct Node {
@@ -33,7 +33,7 @@ pub enum Search {
     THREESHOLD(usize),
 }
 
-pub fn ida_star(start: Node, goal: PuzzleState) -> Option<Vec<Node>> {
+pub fn solve_ida_star(start: Node, goal: PuzzleState) -> Option<Vec<Node>> {
     let mut seuil = start.f();
     let mut path: Vec<Node> = Vec::new();
 
@@ -57,7 +57,7 @@ pub fn ida_star(start: Node, goal: PuzzleState) -> Option<Vec<Node>> {
 
 pub fn search(node: &Node, goal: &PuzzleState, seuil: usize, path: &mut Vec<Node>) -> Search {
 
-    let mut f = node.f();
+    let f = node.f();
 
     if f > seuil {
         return Search::THREESHOLD(f);

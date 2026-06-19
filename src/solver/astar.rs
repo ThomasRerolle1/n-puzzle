@@ -1,38 +1,38 @@
 use std::collections::{BinaryHeap, HashMap, HashSet};
 
-use crate::{problem_generator::snail_pattern, puzzle::PuzzleState, solver::heuristic};
+use crate::{problem_generator::snail_pattern, puzzle::PuzzleState, solver::heuristics::heuristic};
 
 
 
 
 #[derive(Debug, Clone, Eq, PartialEq)]
-pub struct Node {
+pub struct NodeAStar {
     pub state: PuzzleState,
     pub g: usize,
     pub h: usize,
-    pub prev: Option<Box<Node>>,
+    pub prev: Option<Box<NodeAStar>>,
     pub direction: (i32, i32),
 }
 
-impl Node {
+impl NodeAStar {
     pub fn f(&self) -> usize {
         self.g + self.h
     }
 }
 
-impl Ord for Node {
+impl Ord for NodeAStar {
     fn cmp(&self, other: &Self) -> std::cmp::Ordering {
         other.f().cmp(&self.f())
     }
 }
 
-impl PartialOrd for Node {
+impl PartialOrd for NodeAStar {
     fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
         Some(other.f().cmp(&self.f()))
     }
 }
 
-pub fn reconstruct_path(end: Node) -> Vec<(PuzzleState, (i32, i32))> {
+pub fn reconstruct_path(end: NodeAStar) -> Vec<(PuzzleState, (i32, i32))> {
     let mut current_node = Some(Box::new(end));
     let mut path = Vec::new(); 
 
@@ -44,16 +44,16 @@ pub fn reconstruct_path(end: Node) -> Vec<(PuzzleState, (i32, i32))> {
     path
 }
 
-pub fn solve(start: PuzzleState) -> Option<Vec<(PuzzleState, (i32, i32))>> {
+pub fn solve_astar(start: PuzzleState) -> Option<Vec<(PuzzleState, (i32, i32))>> {
     let goal = snail_pattern(start.size);
     let directions = [(1, 0), (0, 1), (-1, 0), (0, -1)];
 
-    let mut open_set: BinaryHeap<Node> = BinaryHeap::new(); //smart search
+    let mut open_set: BinaryHeap<NodeAStar> = BinaryHeap::new(); //smart search
     let mut visited: HashSet<PuzzleState> = HashSet::new();
     let mut came_from: HashMap<PuzzleState, (usize, usize)> = HashMap::new();
 
     open_set.push(
-        Node {
+        NodeAStar {
             state: start.clone(),
             g: 0,
             h: heuristic(&start, &goal),
@@ -80,7 +80,7 @@ pub fn solve(start: PuzzleState) -> Option<Vec<(PuzzleState, (i32, i32))>> {
             if let Some(next_state) = current.state.next_possible_state(dir) {
                 if !visited.contains(&next_state) {
                     open_set.push(
-                        Node {
+                        NodeAStar {
                             state: next_state.clone(),
                             g: current.g + 1,
                             h: heuristic(&next_state, &goal),
@@ -96,11 +96,7 @@ pub fn solve(start: PuzzleState) -> Option<Vec<(PuzzleState, (i32, i32))>> {
         
 
     }
-
     None
-
-
-
 }
 
 #[cfg(test)]
@@ -108,14 +104,14 @@ mod test {
     use std::collections::BinaryHeap;
 
 use crate::problem_generator::generate_a_solvable_puzzle;
-use crate::solver::astar::{solve, PuzzleState, Node};
-use crate::solver::{heuristic, snail_pattern};
+use crate::solver::astar::{solve_astar, PuzzleState, NodeAStar};
+use crate::solver::{heuristics::heuristic, snail_pattern};
 
     #[test]
     fn test_nodes() {
         let mut open_set = BinaryHeap::new();
 
-        let a = Node {
+        let a = NodeAStar {
             state: PuzzleState::new(3),
             g: 2,
             h: 10,
@@ -123,7 +119,7 @@ use crate::solver::{heuristic, snail_pattern};
             direction: (0,0),
         };
 
-        let b = Node {
+        let b = NodeAStar {
             state: PuzzleState::new(3),
             g: 7,
             h: 10,
@@ -143,11 +139,11 @@ use crate::solver::{heuristic, snail_pattern};
 
     #[test]
     fn test_2d() {
-        let mut astar = PuzzleState::new_with_data(2, vec![0, 1, 3, 2]).unwrap();
+        let puzzle = PuzzleState::new_with_data(2, vec![0, 1, 3, 2]).unwrap();
 
         println!("snail data: {:?}", snail_pattern(2).data);
 
-        if let Some(mut res) = solve(astar) {
+        if let Some(mut res) = solve_astar(puzzle) {
             for (state, dir) in res.clone() {
                 println!("dir: {:?}\nstate:\n{}", dir, state);
             }
@@ -166,7 +162,7 @@ use crate::solver::{heuristic, snail_pattern};
         let goal = snail_pattern(4);
 
         let mut g = 0;
-        if let Some(mut res) = solve(puzzle) {
+        if let Some(mut res) = solve_astar(puzzle) {
             for (state, dir) in res.clone() {
                 println!("dir: {:?}\ng: {}, h: {}\nstate:\n{}", dir, g, heuristic(&state, &goal),  state);
                 g += 1;
